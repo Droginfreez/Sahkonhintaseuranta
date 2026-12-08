@@ -122,8 +122,6 @@ def lue_historia(tanaan_iso: str) -> list[dict]:
 
 def laske_viikkovertailu(tanaan_ka: float, historia: list[dict]) -> str:
     """Vertaa tämän päivän keskihintaa enintään 7 edellisen päivän keskiarvoon."""
-    if not historia:
-        return "Ensimmäinen tallennettu päivä – viikkovertailu alkaa huomenna."
 
     viimeiset = historia[-7:]
     paivia = len(viimeiset)
@@ -319,27 +317,39 @@ def laheta_discordiin(
 
 
 def main():
-    webhook_url = os.getenv("DISCORD_WEBHOOK_URL")
-    if not webhook_url:
-        raise ValueError("DISCORD_WEBHOOK_URL-ympäristömuuttuja puuttuu!")
+    try:
+        webhook_url = os.getenv("DISCORD_WEBHOOK_URL")
+        if not webhook_url:
+            raise ValueError("DISCORD_WEBHOOK_URL-ympäristömuuttuja puuttuu!")
 
-    tanaan_iso = datetime.now(TIMEZONE).date().isoformat()
+        tanaan_iso = datetime.now(TIMEZONE).date().isoformat()
 
-    logging.info("Haetaan sähkön hintatietoja...")
-    tuntihinnat = hae_paivan_tuntihinnat()
+        logging.info("Haetaan sähkön hintatietoja...")
+        tuntihinnat = hae_paivan_tuntihinnat()
 
-    logging.info("Lasketaan päivän tilastot ja vertailut...")
-    tilastot = laske_tilastot(tuntihinnat)
-    historia = lue_historia(tanaan_iso)
-    viikko_vertailu = laske_viikkovertailu(tilastot["keskihinta"], historia)
-    vuosi_vertailu = laske_vuosivertailu(tanaan_iso, historia)
+        logging.info("Lasketaan päivän tilastot ja vertailut...")
+        tilastot = laske_tilastot(tuntihinnat)
+        historia = lue_historia(tanaan_iso)
+        viikko_vertailu = laske_viikkovertailu(tilastot["keskihinta"], historia)
+        vuosi_vertailu = laske_vuosivertailu(tanaan_iso, historia)
 
-    logging.info("Lähetetään viesti Discordiin...")
-    laheta_discordiin(webhook_url, tilastot, viikko_vertailu, vuosi_vertailu)
+        logging.info("Lähetetään viesti Discordiin...")
+        laheta_discordiin(webhook_url, tilastot, viikko_vertailu, vuosi_vertailu)
 
-    logging.info("Tallennetaan päivän tiedot historiaan...")
-    tallenna_historia(tanaan_iso, tilastot)
-    logging.info("Valmis! Viesti lähetetty ja historia päivitetty.")
+        logging.info("Tallennetaan päivän tiedot historiaan...")
+        tallenna_historia(tanaan_iso, tilastot)
+        logging.info("Valmis! Viesti lähetetty ja historia päivitetty.")
+
+    except requests.HTTPError as e:
+        tilakoodi = e.response.status_code if e.response is not None else "tuntematon"
+        logging.error(f"HTTP-virhe rajapintakutsussa (status {tilakoodi}): {e}")
+        raise
+    except requests.RequestException as e:
+        logging.error(f"Verkkovirhe tai aikakatkaisu HTTP-pyynnössä: {e}")
+        raise
+    except Exception as e:
+        logging.error(f"Odottamaton virhe suorituksen aikana: {e}")
+        raise
 
 
 if __name__ == "__main__":
