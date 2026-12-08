@@ -2,8 +2,8 @@ name: Pörssisähkövahti
 
 on:
   schedule:
-    # Suoritetaan joka aamu klo 04:00 UTC (klo 06:00 Suomen talviaikaa)
-    - cron: '45 11 * * *' #testi
+    # Suoritetaan joka aamu klo 03:53 UTC (klo 05:53 Suomen talviaikaa)
+    - cron: '53 3 * * *' 
   # Mahdollistaa manuaalisen testiajon GitHubin Actions-välilehdeltä
   workflow_dispatch:
 
