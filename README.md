@@ -52,5 +52,5 @@ Pythonilla toteutettu automaatioskripti, joka hakee päivittäin Suomen pörssis
 
 ## Käytetyt teknologiat
 
-* **Python 3.12** (`requests`, `python-dotenv`, `zoneinfo`, `tzdata`, `csv`, `datetime`, `pathlib`, `logging`)
+* **Python 3.15** (`requests`, `python-dotenv`, `zoneinfo`, `tzdata`, `csv`, `datetime`, `pathlib`, `logging`)
 * **
